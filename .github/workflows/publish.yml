@@ -1,0 +1,32 @@
+name: Publish Public Installer Release
+
+on:
+  push:
+    paths:
+      - "chunks/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble & verify SHA-256 checksum
+        run: |
+          cat chunks/part_* > Youjue-AI-Studio-Setup-v0.1.0.exe
+          echo "3f1e220df14b7ef49a41f9224df74d252ee5bed0c649831403d432c155f286a2  Youjue-AI-Studio-Setup-v0.1.0.exe" | sha256sum -c -
+          ls -lh Youjue-AI-Studio-Setup-v0.1.0.exe
+      - name: Publish public v0.1.0 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: "有觉 AI 工作室 Windows 桌面客户端 v0.1.0"
+          body: |
+            ### 📥 免登录直接下载
+            点击下方 Assets 中的 **`Youjue-AI-Studio-Setup-v0.1.0.exe`**（87.2 MB）即可下载安装到 Windows 10 / 11 电脑。
+            - 内置运行引擎与本地数据库，无需安装 Node.js / Docker / PostgreSQL
+            - 自动创建桌面快捷图标「有觉 AI 工作室」
+          files: Youjue-AI-Studio-Setup-v0.1.0.exe
